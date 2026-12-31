@@ -224,6 +224,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/health":
             self._send_json({"ok": True, "service": "anubis-all-seeing-eye", "version": "3.0"})
             return
+        if parsed.path == "/api/manual":
+            readme_path = ROOT_DIR / "README.md"
+            self._send_json({
+                "ok": True,
+                "app_name": "全视之眼 · THE ALL-SEEING EYE",
+                "version": "Anubis v3.0",
+                "readme_path": str(readme_path) if readme_path.exists() else "",
+                "project_root": str(ROOT_DIR),
+            })
+            return
         if parsed.path == "/api/visuals":
             projects = list_all_projects()
             proj_vis = [

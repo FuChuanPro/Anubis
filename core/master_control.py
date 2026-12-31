@@ -125,10 +125,10 @@ def trigger_master_handoff(
     jsonl_file = MASTER_DIR / f"codex_round{next_round:02d}.jsonl"
 
     prompt_text = (
-        f"【虚空监视者 Project #01 · Round {next_round:02d} 交接任务（来自 Gemini 总控）】\n\n"
+        f"【全视之眼 · Anubis Project #00 · Round {next_round:02d} 交接任务（来自 Gemini 总控）】\n\n"
         f"请先查看 `00_master_control/master_control.json` 与 `00_master_control/MASTER_HANDOFF_LOG.md` 的最新状态，然后执行本轮交接要求：\n\n"
-        f"{instruction.strip() or '请落地 P0-02（子进程超时控制与额度请求去重）并补充可复现自动化测试，完成后汇报改动与验证结果。'}\n\n"
-        f"约束提醒：保持深灰夜间毛玻璃与白底黑莫比乌斯环视觉、零 PowerShell 弹窗、只读两个 Harness 原生数据库、不破坏正在运行的 8765 端口服务。"
+        f"{instruction.strip() or '请执行本轮 Anubis v3.0 与全视之眼协同优化任务，并补充可复现自动化测试，完成后汇报改动与验证结果。'}\n\n"
+        f"约束提醒：保持全视之眼埃及神话黑曜石圣金视觉与荷鲁斯之眼图标、仅监控双端合作项目、零 PowerShell 弹窗、只读两个 Harness 原生数据库、不破坏正在运行的 8765 端口服务。"
     )
 
     def _worker() -> None:

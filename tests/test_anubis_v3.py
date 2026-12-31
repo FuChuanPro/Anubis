@@ -149,8 +149,8 @@ class AnubisV3Tests(unittest.TestCase):
         self.assertNotIn('id="view-codex"', html)
         self.assertNotIn('id="ovAgyStream"', html)
         self.assertNotIn('id="ovCxStream"', html)
-        # Anubis v3.0 stages exposed in UI & repeat-round modal
-        for sid in ("04b_visuals", "05b_dissolution", "07_delivery"):
+        # Anubis v3.0 stages & built-in concise manual exposed in UI
+        for sid in ("04b_visuals", "05b_dissolution", "07_delivery", 'id="view-manual"', "简明使用说明书"):
             self.assertIn(sid, html)
         self.assertIn("paperspine_followwriting", html)
 
@@ -200,6 +200,12 @@ class AnubisV3Tests(unittest.TestCase):
         with opener.open(f"{base}/api/health", timeout=3) as r:
             health = json.loads(r.read().decode("utf-8"))
         self.assertEqual(health["service"], "anubis-all-seeing-eye")
+
+        with opener.open(f"{base}/api/manual", timeout=3) as r:
+            man = json.loads(r.read().decode("utf-8"))
+        self.assertTrue(man["ok"])
+        self.assertIn("全视之眼", man["app_name"])
+        self.assertTrue(Path(man["readme_path"]).is_file())
 
         with opener.open(f"{base}/assets/all_seeing_eye_logo.ico", timeout=3) as r:
             ico_bytes = r.read()

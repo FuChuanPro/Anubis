@@ -639,8 +639,38 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
   .row-time { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; color: var(--ink-3); }
 
+  /* Manual / Guide Concise Layout */
+  .manual-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .manual-card {
+    padding: 15px 16px; border-radius: 10px;
+    background: var(--card-bg); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .manual-card.featured {
+    border-color: rgba(232, 195, 90, 0.42);
+    background: linear-gradient(145deg, rgba(212, 175, 55, 0.10), rgba(17, 22, 37, 0.96));
+  }
+  .manual-kicker { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; color: var(--gold); font-weight: 700; }
+  .manual-h { font-size: 14px; font-weight: 600; color: var(--gold-bright); }
+  .manual-p { font-size: 12px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+  .manual-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .manual-table th {
+    text-align: left; padding: 9px 12px; color: var(--gold-bright); font-weight: 600;
+    border-bottom: 1px solid rgba(232, 195, 90, 0.34); background: rgba(7, 9, 15, 0.55);
+  }
+  .manual-table td {
+    padding: 8px 12px; color: var(--ink-2); border-bottom: 1px solid var(--line-subtle); vertical-align: top;
+  }
+  .manual-table tr:last-child td { border-bottom: none; }
+  .cmd-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 8px;
+    background: rgba(7, 9, 15, 0.72); border: 1px solid var(--line);
+  }
+  .cmd-code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; color: var(--nile-bright); }
+
   @media (max-width: 1140px) {
-    .bento-3, .v2-parallel-grid, .v2-score-grid, .blueprint-grid { grid-template-columns: 1fr; }
+    .bento-3, .v2-parallel-grid, .v2-score-grid, .blueprint-grid, .manual-grid { grid-template-columns: 1fr; }
     .stage-track { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   }
   @media (max-width: 820px) {
@@ -699,6 +729,11 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           <span class="sb-label">专注结界</span>
           <span class="sb-right"><span id="sbDndDot" class="dot dot-ok"></span></span>
         </button>
+        <button class="sb-item" data-view="manual" onclick="setView('manual')" title="使用说明书与功能速查">
+          <span class="sb-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span class="sb-label">使用说明书</span>
+          <span class="sb-right"><span class="sb-badge">速查</span></span>
+        </button>
       </div>
     </div>
 
@@ -742,6 +777,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         <span id="crumbCurrent" class="crumb-cur">神殿总览</span>
       </div>
       <div class="topbar-actions">
+        <button class="btn nile" onclick="setView('manual')">📖 说明书</button>
         <button class="btn" onclick="openMasterHandoffModal()">⚡ 向 GPT 总控派发</button>
         <button class="btn" onclick="launchBoth()">启动双端</button>
         <button class="btn" onclick="refreshAll(true)">刷新额度</button>
@@ -1030,6 +1066,131 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           </div>
         </section>
 
+        <!-- ==================== VIEW 5: 使用说明书 (IN-APP CONCISE MANUAL) ==================== -->
+        <section id="view-manual" class="view-pane hidden">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">全视之眼 · 简明使用说明书</h1>
+              <p class="page-sub">3 分钟看懂 Anubis v3.0 双引擎协作系统、监控信号、核心按钮与常用指令</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn" onclick="openLocalReadme()">打开完整 README 文档 ↗</button>
+              <button class="btn gold" onclick="setView('overview')">返回神殿总览</button>
+            </div>
+          </div>
+
+          <!-- Section 1: 3-Card Core Positioning -->
+          <div class="manual-grid">
+            <div class="manual-card featured">
+              <div class="manual-kicker">01 · PURE COLLABORATION</div>
+              <div class="manual-h">只看双端合作，零单端干扰</div>
+              <p class="manual-p">全视之眼自动过滤无关的个人单端闲聊，只聚焦 <strong>Gemini（Antigravity）× GPT（Codex）</strong> 的正式合作论文项目与双端总控，所有额度、进度与桌面弹窗都只为合作项目服务。</p>
+            </div>
+            <div class="manual-card featured">
+              <div class="manual-kicker">02 · ANUBIS v3.0 WORKFLOW</div>
+              <div class="manual-h">11 阶段科研出版全链路</div>
+              <p class="manual-p">在原双端并行骨架上深度嵌入 <strong>PaperSpine-Plus</strong>：新增 <code>04b 经典图表与路线图</code>、<code>05b 防御性消解</code>（零篡改数字校验）和 <code>07 多格式出版交付</code> 三大核心强化环节。</p>
+            </div>
+            <div class="manual-card featured">
+              <div class="manual-kicker">03 · FOCUS DND SHIELD</div>
+              <div class="manual-h">全屏游戏自动免打扰</div>
+              <p class="manual-p">内置 Windows 前台全屏游戏识别结界：游玩时自动静默积压提醒，退出游戏后自动汇总补发；平时仅在合作项目<strong>等待输入</strong>或<strong>到达交接节点</strong>时轻量提示。</p>
+            </div>
+          </div>
+
+          <!-- Section 2: Status Lights & Key Buttons -->
+          <div class="well">
+            <div class="well-header">
+              <div class="well-title-wrap">
+                <span class="dot dot-live"></span>
+                <span class="well-title">一、看懂指示灯与常用按钮</span>
+              </div>
+            </div>
+            <div class="inner-card" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <span class="soft-pill input"><span class="dot dot-input"></span>荧光青呼吸：等待你输入/确认（最高优先）</span>
+                <span class="soft-pill live"><span class="dot dot-live"></span>圣金呼吸：AI 正在推理或双端交接中</span>
+                <span class="soft-pill amber"><span class="dot dot-amber"></span>琥珀提示：阶段已完成，等你查看产物</span>
+                <span class="soft-pill ok"><span class="dot dot-ok"></span>尼罗青常亮：已完成 / 硬不变量 PASS 通过</span>
+              </div>
+              <div class="manual-grid">
+                <div class="manual-card">
+                  <div class="manual-h">⚡ 推送至 Codex / 向 GPT 总控派发</div>
+                  <p class="manual-p">将当前阶段上下文与契约一键交给本地 Codex 沙箱执行（数据采集、实验跑数或只读对抗评审），结果自动写回共享目录。</p>
+                </div>
+                <div class="manual-card">
+                  <div class="manual-h">✦ 防御消解校验（05b 专属）</div>
+                  <p class="manual-p">自动扫描并比对手稿中的 D1–D6 过度防御句式，硬核校验<strong>零篡改数字、零虚构引用、超链接完整</strong>，输出 <code>dissolution_report.md</code>。</p>
+                </div>
+                <div class="manual-card">
+                  <div class="manual-h">↻ 加跑一轮 / 跳转双端</div>
+                  <p class="manual-p">任意阶段可增量加跑新一轮（旧轮次自动归档不覆盖）；点击卡片上的 <code>Gemini ↗</code> / <code>GPT ↗</code> / <code>共享目录</code> 一键直达。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: 11-Stage Table + Conversation Numbering -->
+          <div class="well">
+            <div class="well-header">
+              <div class="well-title-wrap">
+                <span class="dot dot-ok"></span>
+                <span class="well-title">二、Anubis v3.0 十一阶段分工速查（★ 为新增环节）</span>
+              </div>
+            </div>
+            <div class="inner-card">
+              <table class="manual-table">
+                <thead>
+                  <tr><th style="width:130px;">阶段编号</th><th style="width:110px;">主导引擎</th><th>核心产出与质量门禁</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">01 / 01b</td><td>Gemini</td><td>方案设计 + 目标期刊与 Followwriting 标杆范文结构锚定卡（MD + XLSX）。</td></tr>
+                  <tr><td class="mono">02_data</td><td>Gemini ∥ Codex</td><td><strong>双端同题并行</strong>数据采集、交叉互评（Peer Review）与合并归档，支持多轮加跑。</td></tr>
+                  <tr><td class="mono">03_draft</td><td>Gemini</td><td>按标杆骨架撰写初稿并埋设 <code>EXP_ANCHOR</code> 实验数据锚点。</td></tr>
+                  <tr><td class="mono">04_experiments</td><td>Codex</td><td>沙箱执行实验代码、统计验算与消融测试，落盘 <code>metrics.json</code> 与完整日志。</td></tr>
+                  <tr><td class="mono" style="color:var(--gold-bright);">★ 04b_visuals</td><td>Gemini (v3)</td><td>2015–2022 顶刊经典审美图表、国标/Booktabs 三线表与可编辑技术路线图（杜绝 AI 信息图感）。</td></tr>
+                  <tr><td class="mono">05_conclusion</td><td>Gemini</td><td>回填真实实验数值与图表，形成证据台账（<code>claims_ledger.jsonl</code>）与完整手稿。</td></tr>
+                  <tr><td class="mono" style="color:var(--gold-bright);">★ 05b_dissolution</td><td>Gemini + 门控</td><td>双语 D1–D6 去防御化与期刊语调校准，强制通过零篡改数值硬不变量检测。</td></tr>
+                  <tr><td class="mono">06a / 06b</td><td>Codex → 双端</td><td>06a Codex 独立只读严谨性初审 → 06b 双编辑并行二审与录用共识优先级矩阵。</td></tr>
+                  <tr><td class="mono" style="color:var(--gold-bright);">★ 07_delivery</td><td>Gemini (v3)</td><td>打包投稿级 DOCX / LaTeX / PDF、高 DPI 图表集与修改对照清单，之后转入后续维护态。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 4: Conversation Numbering & Quick CLI Commands -->
+          <div class="well">
+            <div class="well-header">
+              <div class="well-title-wrap">
+                <span class="well-title">三、双端对话编号约定 & 一键复制常用命令</span>
+              </div>
+            </div>
+            <div class="inner-card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <span class="v2-chip active">00-xx：系统总控与架构基建</span>
+                <span class="v2-chip ok">S01–S04：科研技能工坊（图表 / 路线图 / 降AI / PPT）</span>
+                <span class="v2-chip">P001 / P002…：双端正式合作论文（Gemini 与 GPT 同编号一一对应）</span>
+              </div>
+              <div class="cmd-row">
+                <div><div class="cmd-code">python anubis.py doctor</div><div style="font-size:11px;color:var(--ink-3);">检查 Codex 登录态与 PaperSpine-Plus 五大引擎是否全部就绪</div></div>
+                <button class="btn xs" onclick="copyText('python anubis.py doctor')">复制命令</button>
+              </div>
+              <div class="cmd-row">
+                <div><div class="cmd-code">python anubis.py init my-paper --title "论文标题" --mode gate</div><div style="font-size:11px;color:var(--ink-3);">新建 Anubis v3.0 十一阶段双端合作项目</div></div>
+                <button class="btn xs" onclick="copyText('python anubis.py init my-paper --title &quot;论文标题&quot; --mode gate')">复制命令</button>
+              </div>
+              <div class="cmd-row">
+                <div><div class="cmd-code">python anubis.py dissolve my-paper --venue general</div><div style="font-size:11px;color:var(--ink-3);">执行 05b 防御性消解扫描 / 对比硬不变量校验</div></div>
+                <button class="btn xs" onclick="copyText('python anubis.py dissolve my-paper --venue general')">复制命令</button>
+              </div>
+              <div class="cmd-row">
+                <div><div class="cmd-code">python anubis.py audit my-paper</div><div style="font-size:11px;color:var(--ink-3);">执行静态程序化审计（锚点、指标、视觉清单与零篡改校验）</div></div>
+                <button class="btn xs" onclick="copyText('python anubis.py audit my-paper')">复制命令</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </div>
     </main>
   </div>
@@ -1169,6 +1330,7 @@ const VIEW_TITLES = {
   collab: '合作项目',
   engines: '流程与引擎',
   dnd: '专注结界',
+  manual: '使用说明书',
 };
 
 const V3_SPECIAL_STAGES = new Set(['04b_visuals', '05b_dissolution', '07_delivery']);
@@ -1796,6 +1958,28 @@ async function openFilePath(path) {
   if (!path) return;
   const r = await apiPost('/api/open-file', { path });
   if (!r.ok) showToast(r.error || '打开文件失败');
+}
+async function openLocalReadme() {
+  try {
+    const r = await fetch('/api/manual', { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.readme_path) {
+      await openFilePath(d.readme_path);
+      showToast('已用系统默认程序打开完整 README.md');
+    } else {
+      showToast('未找到本地 README.md');
+    }
+  } catch (e) {
+    showToast('打开说明书文档失败');
+  }
+}
+async function copyText(txt) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('已复制命令到剪贴板');
+  } catch (e) {
+    showToast('复制失败，请手动选中复制');
+  }
 }
 async function launchBoth() {
   await apiPost('/api/harnesses/launch', { target: 'both' });
