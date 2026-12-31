@@ -1,0 +1,20 @@
+% Requires: \usepackage{booktabs, amssymb, colortbl, xcolor}
+\begin{table*}[t]
+  \centering
+  \caption{表 1  具身智能代表性视觉-语言-动作（VLA）模型横向特性对比}
+  % English parallel caption: Table 1  Comparison of Representative Vision-Language-Action (VLA) Models for Embodied AI
+  \begin{tabular}{lclcccc}
+    \toprule
+    模型名称 & 年份 & 动作生成范式 & 跨本体泛化 & 触觉模态 & 连续高频控制 & 完全开源 \\
+    \midrule
+    RT-1 & 2022 & 离散 Token 自回归 & $\circ$ & $\times$ & $\times$ (3 Hz) & $\circ$ \\
+    RT-2 & 2023 & VLM 联合微调 & $\circ$ & $\times$ & $\times$ (3 Hz) & $\times$ \\
+    Octo & 2024 & 轻量化扩散头 & $\checkmark$ & $\times$ & $\circ$ (10 Hz) & $\checkmark$ \\
+    OpenVLA & 2024 & 开源 7B 自回归 & $\checkmark$ & $\times$ & $\times$ (5 Hz) & $\checkmark$ \\
+    π0 (Pi-Zero) & 2024 & 流匹配（Flow Matching） & $\checkmark$ & $\circ$ & $\checkmark$ (50 Hz) & $\circ$ \\
+    \midrule
+    \rowcolor{gray!10} \textbf{双系统 VLA（趋势）} & 2025–26 & 慢语义 + 快流匹配 & $\checkmark$ & $\checkmark$ & $\checkmark$ (≥50 Hz) & $\circ$ \\
+    \bottomrule
+  \end{tabular}
+  \\[4pt]\raggedright\footnotesize{注：$\checkmark$ 表示原生支持或完全开源，$\circ$ 表示部分支持/仅开源权重或需适配，$\times$ 表示不支持或闭源。}
+\end{table*}

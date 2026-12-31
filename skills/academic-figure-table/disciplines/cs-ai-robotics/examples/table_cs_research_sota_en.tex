@@ -1,0 +1,22 @@
+% Requires: \usepackage{booktabs, amssymb, colortbl, xcolor}
+\begin{table*}[t]
+  \centering
+  \caption{Table 1. Quantitative Comparison and Component Ablation on Multi-Task Real-Robot Manipulation Benchmarks.}
+  \begin{tabular}{lccccccc}
+    \toprule
+     & \multicolumn{2}{c}{Modules} & \multicolumn{3}{c}{Task Success Rate (\%, 20 trials $\times$ 5 seeds)} &  &  \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-6}
+    Method & Tactile & Memory & Pick \& Place ($\uparrow$) & Drawer Open ($\uparrow$) & Peg Insert ($\uparrow$) & Avg. SR (\%, $\uparrow$) & Latency (ms, $\downarrow$) \\
+    \midrule
+    ACT [1] & $\times$ & $\times$ & 74.0 ± 3.8 & 68.5 ± 4.2 & 54.0 ± 4.9 & 65.5 & \textbf{24.1} \\
+    Diffusion Policy [2] & $\times$ & $\times$ & 78.5 ± 3.4 & 73.0 ± 3.9 & 62.5 ± 4.4 & 71.3 & 62.4 \\
+    OpenVLA-7B [3] & $\times$ & $\times$ & 84.0 ± 3.1 & 80.5 ± 3.3 & 71.0 ± 3.9 & 78.5 & 118.2 \\
+    π0-3B [4] & $\times$ & $\checkmark$ & \underline{88.5 ± 2.6} & \underline{85.0 ± 2.9} & \underline{79.5 ± 3.1} & \underline{84.3} & 76.0 \\
+    \midrule
+    Ours (w/o Tactile) & $\times$ & $\checkmark$ & 86.0 ± 2.8 & 82.0 ± 3.0 & 73.5 ± 3.5 & 80.5 & 35.4 \\
+    Ours (w/o Memory) & $\checkmark$ & $\times$ & 87.5 ± 2.5 & 83.5 ± 2.9 & 77.0 ± 3.2 & 82.7 & \underline{34.8} \\
+    \rowcolor{gray!10} \textbf{Ours (Hi-VLA Full)} & $\checkmark$ & $\checkmark$ & \textbf{93.0 ± 2.1} & \textbf{90.5 ± 2.4} & \textbf{86.0 ± 2.8} & \textbf{89.8} & 38.2 \\
+    \bottomrule
+  \end{tabular}
+  \\[4pt]\raggedright\footnotesize{Note: Values denote Mean ± SD across 5 random seeds. Best results are in bold and second-best are underlined. $\uparrow$/$\downarrow$ indicate higher/lower is better. Latency measured on NVIDIA Jetson Orin (FP16, batch size = 1).}
+\end{table*}

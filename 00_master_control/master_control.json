@@ -1,18 +1,18 @@
 {
   "project_number": "01",
   "slug": "void-watcher-master",
-  "name": "虚空监视者 · 双端总控",
-  "subtitle": "Project #01 · 监看软件与双端总控协同进化",
-  "project_dir": "d:\\【论文】2027 - 副本\\gemini-codex-aris",
+  "name": "00-01 · Anubis × 全视之眼 · 双端总控",
+  "subtitle": "Project #00 · 全视之眼监看软件与 Anubis v3.0 双端总控协同进化",
+  "project_dir": "d:\\【论文】2027 - 副本\\Anubis",
   "antigravity_master": {
     "conversation_id": "8560803e-7072-4c5e-aa0d-c261f8d8ff00",
-    "title": "虚空监视者 · 总控",
+    "title": "00-01 · Anubis × 全视之眼 · Gemini 系统总控",
     "role": "架构设计 / 视觉交互 / 研究初稿与整合"
   },
   "codex_master": {
     "session_id": "01a2b438-7e3e-7df2-a08a-e9ee326c7360",
-    "title": "虚空监视者 · GPT 总控",
-    "cwd": "d:\\【论文】2027 - 副本\\gemini-codex-aris",
+    "title": "00-01 · Anubis × 全视之眼 · GPT 系统总控",
+    "cwd": "d:\\【论文】2027 - 副本\\Anubis",
     "role": "后端工程 / 稳定性 / 自动化测试 / 对抗评审"
   },
   "round": 4,
@@ -20,13 +20,38 @@
   "lifecycle_phase": "maintenance",
   "maintenance_note": "5 大核心建设阶段已全部完成，当前进入后续维护阶段：双端总控持续互交接优化监看体验与稳定性",
   "pipeline_steps": [
-    { "key": "01_arch", "name": "双引擎架构方案", "owner": "gemini", "status": "done" },
-    { "key": "02_sync", "name": "原生已读与双端额度", "owner": "dual", "status": "done" },
-    { "key": "03_ui", "name": "Awwwards 毛玻璃UI", "owner": "gemini", "status": "done" },
-    { "key": "04_perf", "name": "毫秒响应与高清图标", "owner": "gemini", "status": "done" },
-    { "key": "05_master", "name": "双端总控建联分区", "owner": "dual", "status": "done" }
+    {
+      "key": "01_arch",
+      "name": "双引擎架构方案",
+      "owner": "gemini",
+      "status": "done"
+    },
+    {
+      "key": "02_sync",
+      "name": "原生已读与双端额度",
+      "owner": "dual",
+      "status": "done"
+    },
+    {
+      "key": "03_ui",
+      "name": "Awwwards 毛玻璃UI",
+      "owner": "gemini",
+      "status": "done"
+    },
+    {
+      "key": "04_perf",
+      "name": "毫秒响应与高清图标",
+      "owner": "gemini",
+      "status": "done"
+    },
+    {
+      "key": "05_master",
+      "name": "双端总控建联分区",
+      "owner": "dual",
+      "status": "done"
+    }
   ],
-  "handoff_status": "v2_upgrade_completed",
+  "handoff_status": "v3_anubis_all_seeing_eye_ready",
   "last_handoff_at": "2026-12-28T13:23:00+08:00",
   "last_handoff_summary": "Round 04 (P0-04) 全栈完成：GPT 总控落地 VM-01/VM-06（8阶段状态机/多轮重跑/双审稿Schema/双报告审计，47/47测试全过），Gemini 总控落地 VM-05（10份v2.0 Prompt+反过度防御宪章）及 VM-02/03/04 前端监看（期刊卡/双轨并行/加跑一轮/双报告一键直达/初二审双评分与反防御预警）。",
   "next_action": "新项目自动按 GC-ARIS v2.0 八阶段运行；旧 6 阶段项目（如 001 号论文）100% 无损兼容。",
