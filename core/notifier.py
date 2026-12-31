@@ -318,8 +318,8 @@ class DualHarnessWatchdog:
                 "reason": game["reason"],
             }
         res = send_windows_toast(
-            "虚空监视者 · VOID WATCHER",
-            "桌面通知测试成功！当 Antigravity 或 ChatGPT 完成回复、等待答复或 P0 合作到达交接节点时，将在非游戏状态下提醒你。",
+            "全视之眼 · THE ALL-SEEING EYE",
+            "桌面通知测试成功！全视之眼仅监看双端合作项目：当合作项目到达交接节点、等待答复或完成阶段产物时，将在非游戏状态下提醒你。",
             sound=bool(cfg.get("sound", True)),
         )
         with self._lock:
@@ -398,7 +398,7 @@ class DualHarnessWatchdog:
         else:
             summary = "；".join(f"{x['harness']}: {x['message'][:36]}" for x in batch[-3:])
             send_windows_toast(
-                f"GC-ARIS 游戏期间有 {len(batch)} 条新进展",
+                f"全视之眼 · 游戏期间有 {len(batch)} 条合作项目新进展",
                 summary,
                 sound=bool(cfg.get("sound", True)),
             )
@@ -443,32 +443,36 @@ class DualHarnessWatchdog:
                 )
             )
 
-        # 1. Codex / GPT sessions
+        # 1. Codex / GPT collaborative & master sessions ONLY
         for s in codex_sessions:
+            if not (s.get("is_collaborative") or s.get("is_master_control")):
+                continue
             sid = s.get("session_id") or ""
             if sid:
                 current_snapshot.append(
                     (
                         f"codex:{sid}",
-                        "★ P0合作 · Codex/GPT" if s.get("is_collaborative") else "Codex / GPT",
+                        "★ 合作项目 · Codex/GPT" if s.get("is_collaborative") else "★ 总控 · Codex/GPT",
                         str(s.get("state") or "idle"),
                         str(s.get("current_activity") or ""),
-                        str(s.get("cwd") or sid[:10]),
-                        bool(s.get("is_collaborative")),
+                        str(s.get("title") or s.get("cwd") or sid[:10]),
+                        True,
                     )
                 )
-        # 2. Antigravity / Gemini sessions
+        # 2. Antigravity / Gemini collaborative & master sessions ONLY
         for s in agy_sessions:
+            if not (s.get("is_collaborative") or s.get("is_master_control")):
+                continue
             cid = s.get("conversation_id") or ""
             if cid:
                 current_snapshot.append(
                     (
                         f"antigravity:{cid}",
-                        "★ P0合作 · Antigravity/Gemini" if s.get("is_collaborative") else "Antigravity / Gemini",
+                        "★ 合作项目 · Antigravity/Gemini" if s.get("is_collaborative") else "★ 总控 · Antigravity/Gemini",
                         str(s.get("state") or "idle"),
                         str(s.get("current_activity") or ""),
-                        str(s.get("title_preview") or cid[:10]),
-                        bool(s.get("is_collaborative")),
+                        str(s.get("title") or s.get("title_preview") or cid[:10]),
+                        True,
                     )
                 )
 

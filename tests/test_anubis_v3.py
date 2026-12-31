@@ -125,6 +125,122 @@ class AnubisV3Tests(unittest.TestCase):
         ):
             self.assertIn(required, names)
 
+    def test_all_seeing_eye_assets_and_ui_collab_only(self) -> None:
+        from core import dashboard, dashboard_ui
+
+        assets_dir = config_loader.ROOT_DIR / "assets"
+        for fname in (
+            "all_seeing_eye_logo.svg",
+            "all_seeing_eye_mark.svg",
+            "all_seeing_eye_logo.png",
+            "all_seeing_eye_32.png",
+            "all_seeing_eye_48.png",
+            "all_seeing_eye_logo.ico",
+        ):
+            p = assets_dir / fname
+            self.assertTrue(p.is_file() and p.stat().st_size > 100, f"Missing or empty asset: {fname}")
+
+        html = dashboard_ui.DASHBOARD_HTML
+        self.assertIn("全视之眼 · THE ALL-SEEING EYE", html)
+        self.assertIn("all_seeing_eye_logo.svg", html)
+        self.assertIn("all_seeing_eye_logo.ico", html)
+        # Collaborative-projects-only: solo stream views must be removed
+        self.assertNotIn('id="view-antigravity"', html)
+        self.assertNotIn('id="view-codex"', html)
+        self.assertNotIn('id="ovAgyStream"', html)
+        self.assertNotIn('id="ovCxStream"', html)
+        # Anubis v3.0 stages exposed in UI & repeat-round modal
+        for sid in ("04b_visuals", "05b_dissolution", "07_delivery"):
+            self.assertIn(sid, html)
+        self.assertIn("paperspine_followwriting", html)
+
+    def test_all_seeing_eye_collab_only_payload_and_http_endpoints(self) -> None:
+        import threading
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from core import dashboard
+
+        # Mock solo + collaborative sessions to verify solo sessions are filtered out
+        fake_agy = [
+            {"item_key": "antigravity:solo1", "conversation_id": "solo1", "state": "completed", "is_collaborative": False, "is_master_control": False},
+            {"item_key": "antigravity:col1", "conversation_id": "col1", "state": "responding", "is_collaborative": True, "is_master_control": False},
+        ]
+        fake_cx = [
+            {"item_key": "codex:solo2", "session_id": "solo2", "state": "waiting_for_user", "is_collaborative": False, "is_master_control": False},
+            {"item_key": "codex:master1", "session_id": "master1", "state": "completed", "is_collaborative": False, "is_master_control": True},
+        ]
+        with patch.object(dashboard, "list_all_projects", return_value=[]), \
+             patch.object(dashboard, "list_antigravity_sessions", return_value=fake_agy), \
+             patch.object(dashboard, "list_associated_codex_sessions", return_value=fake_cx), \
+             patch.object(dashboard, "_annotate_sessions_with_collab_and_viewed", return_value=(fake_agy, fake_cx, [])), \
+             patch.object(dashboard, "bind_shared_receipts", return_value=[]), \
+             patch.object(dashboard, "_get_quotas_nonblocking", return_value={"antigravity": {}, "codex": {}}), \
+             patch.object(dashboard, "_invalidate_overview_async", return_value=None):
+            payload = dashboard.build_overview_payload(force_quota=False)
+
+        self.assertTrue(payload["collab_only"])
+        self.assertEqual(payload["app_name"], "全视之眼 · THE ALL-SEEING EYE")
+        self.assertEqual(payload["solo_filtered_count"], 2)
+        self.assertEqual(len(payload["antigravity_sessions"]), 1)
+        self.assertEqual(payload["antigravity_sessions"][0]["conversation_id"], "col1")
+        self.assertEqual(len(payload["associated_sessions"]), 1)
+        self.assertEqual(payload["associated_sessions"][0]["session_id"], "master1")
+        self.assertTrue(payload["paperspine_plus"]["all_ready"])
+
+        # Live ephemeral HTTP server smoke test for All-Seeing Eye routes
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), dashboard.DashboardHandler)
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        base = f"http://127.0.0.1:{port}"
+
+        with opener.open(f"{base}/api/health", timeout=3) as r:
+            health = json.loads(r.read().decode("utf-8"))
+        self.assertEqual(health["service"], "anubis-all-seeing-eye")
+
+        with opener.open(f"{base}/assets/all_seeing_eye_logo.ico", timeout=3) as r:
+            ico_bytes = r.read()
+        self.assertGreater(len(ico_bytes), 500)
+
+        with opener.open(f"{base}/api/visuals", timeout=3) as r:
+            vis = json.loads(r.read().decode("utf-8"))
+        self.assertTrue(vis["ok"])
+        self.assertTrue(vis["paperspine_plus"]["all_ready"])
+
+        # POST /api/projects/create defaults to Anubis v3.0 11-stage
+        with patch.object(dashboard, "_invalidate_overview_async", return_value=None):
+            req = urllib.request.Request(
+                f"{base}/api/projects/create",
+                data=json.dumps({"title": "Eye Test Project", "slug": "eye-test"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(req, timeout=5) as r:
+                created = json.loads(r.read().decode("utf-8"))
+            self.assertTrue(created["ok"])
+            self.assertEqual(created["pipeline_version"], "3.0")
+            pdir = Path(created["project_dir"])
+            self.assertTrue(sm.is_v3(sm.load_state(pdir)))
+
+            # POST /api/projects/dissolve works end-to-end on v3.0 project
+            (pdir / "05_conclusion" / "manuscript_current.md").write_text(
+                "Observed effect was 12.4% (95% CI 8.1% to 16.7%).",
+                encoding="utf-8",
+            )
+            req_d = urllib.request.Request(
+                f"{base}/api/projects/dissolve",
+                data=json.dumps({"slug": "eye-test", "venue": "general"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(req_d, timeout=5) as r:
+                dres = json.loads(r.read().decode("utf-8"))
+            self.assertTrue(dres["ok"])
+            self.assertTrue(dres["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()

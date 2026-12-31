@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <radialGradient id="lapisBg" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#182E5E"/>
+      <stop offset="56%" stop-color="#0B1328"/>
+      <stop offset="100%" stop-color="#05070E"/>
+    </radialGradient>
+    <linearGradient id="sacredGold" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#FFF2C2"/>
+      <stop offset="30%" stop-color="#F2CE6C"/>
+      <stop offset="62%" stop-color="#D4A537"/>
+      <stop offset="100%" stop-color="#9A6E1C"/>
+    </linearGradient>
+    <radialGradient id="nileIris" cx="46%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="55%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0B586C"/>
+    </radialGradient>
+  </defs>
+  <circle cx="50" cy="50" r="47.5" fill="url(#lapisBg)" stroke="url(#sacredGold)" stroke-width="4.2"/>
+  <circle cx="50" cy="50" r="41.5" stroke="url(#sacredGold)" stroke-opacity="0.58" stroke-width="1"/>
+  <g stroke="#E8C35C" stroke-opacity="0.22" stroke-width="0.7">
+    <line x1="50" y1="9" x2="50" y2="21"/>
+    <line x1="50" y1="79" x2="50" y2="91"/>
+    <line x1="9" y1="50" x2="18" y2="50"/>
+    <line x1="82" y1="50" x2="91" y2="50"/>
+    <line x1="21" y1="21" x2="29" y2="29"/>
+    <line x1="79" y1="21" x2="71" y2="29"/>
+    <line x1="21" y1="79" x2="29" y2="71"/>
+    <line x1="79" y1="79" x2="71" y2="71"/>
+  </g>
+  <path d="M19.5 48 C35.5 32 61.5 32 77 47 C60.5 61.5 36 61.5 19.5 48 Z" fill="#162A4A"/>
+  <circle cx="48.5" cy="47" r="12.2" fill="url(#nileIris)" stroke="url(#sacredGold)" stroke-width="1.8"/>
+  <circle cx="48.5" cy="47" r="5.8" fill="#060912"/>
+  <circle cx="45.6" cy="44" r="2.5" fill="#FFFAEB"/>
+  <circle cx="51.6" cy="49.8" r="1.1" fill="#A5F3FC"/>
+  <path d="M17.5 39.5 C35 20.5 63 20.5 83.5 34.5" stroke="url(#sacredGold)" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M13.5 52.2 C16 49.8 18 48.6 19.5 48 C35.5 32 61.5 32 77 47 C81 46.2 84.8 44.2 87.5 41.5" stroke="url(#sacredGold)" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.5 48 C36 61.5 60.5 61.5 77 47" stroke="url(#sacredGold)" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M47 58 C46.5 65.5 44.5 73.5 42.5 81.5" stroke="url(#sacredGold)" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M53 57.5 C61.5 64.5 73 69.5 72.5 77.5 C72 84.5 62 85 60.5 78.5 C59.8 74.5 64.5 73 66.5 76" stroke="url(#sacredGold)" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

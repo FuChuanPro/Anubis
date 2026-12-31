@@ -1,9 +1,9 @@
-"""Silent Windows Start Menu Native-App Launcher for GC-ARIS Dual-Harness Monitor.
+"""Silent Windows Start Menu Native-App Launcher for 「全视之眼 · THE ALL-SEEING EYE」 (Anubis v3.0).
 
 Launching this entry automatically:
 1. Starts BOTH local Harnesses (Antigravity + Codex Desktop) if not already running
 2. Starts the silent background monitor & game-aware notification daemon on 127.0.0.1:8765
-3. Opens the iOS 12 Native App UI in a standalone frameless App window (Edge/Chrome --app mode)
+3. Opens 「全视之眼」 in a standalone frameless App window (Edge/Chrome --app mode)
 """
 
 from __future__ import annotations
@@ -58,9 +58,9 @@ def _stamp_native_taskbar_icon(timeout_seconds: float = 6.0) -> bool:
     import ctypes
     import ctypes.wintypes as wt
 
-    ico_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "VoidWatcher" / "void_watcher_infinity_v6.ico"
+    ico_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "AllSeeingEye" / "all_seeing_eye_v1.ico"
     if not ico_path.exists():
-        ico_path = ROOT_DIR / "assets" / "void_watcher_logo.ico"
+        ico_path = ROOT_DIR / "assets" / "all_seeing_eye_logo.ico"
     if not ico_path.exists():
         return False
 
@@ -99,7 +99,7 @@ def _stamp_native_taskbar_icon(timeout_seconds: float = 6.0) -> bool:
                 if n > 0:
                     buf = ctypes.create_unicode_buffer(n + 1)
                     u32.GetWindowTextW(hwnd, buf, n + 1)
-                    if "虚空监视者 · VOID WATCHER" in buf.value:
+                    if "全视之眼" in buf.value or "ALL-SEEING EYE" in buf.value:
                         found.append(hwnd)
             return True
 
@@ -119,13 +119,13 @@ def _stamp_native_taskbar_icon(timeout_seconds: float = 6.0) -> bool:
 def open_native_app_window() -> None:
     browser = _find_app_shell_browser()
     if browser:
-        profile_dir = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "VoidWatcher" / "app_window_profile"
+        profile_dir = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "AllSeeingEye" / "app_window_profile"
         profile_dir.mkdir(parents=True, exist_ok=True)
         cmd = [
             str(browser),
             f"--app={URL}",
             f"--user-data-dir={profile_dir}",
-            "--window-size=1140,760",
+            "--window-size=1260,820",
             "--disable-features=msEdgeSidebarV2",
         ]
         try:

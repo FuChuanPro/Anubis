@@ -37,6 +37,7 @@ from .monitor import (
     summarize_harness_state,
 )
 from .notifier import DualHarnessWatchdog
+from .paperspine_bridge import check_paperspine_plus_health, run_project_dissolution
 from .quota_tracker import get_all_quotas, get_cached_quotas_fast, save_antigravity_manual_snapshot
 from .state_manager import append_timeline, init_project, load_state, project_dir_for, save_state
 
@@ -126,18 +127,29 @@ def build_overview_payload(force_quota: bool = False) -> dict[str, Any]:
         agy_sessions, codex_sessions, projects
     )
     collab_sessions = bind_shared_receipts(projects, agy_sessions, codex_sessions, collab_sessions)
+    master_payload = build_master_control_payload(agy_sessions, codex_sessions)
+
+    # All-Seeing Eye monitors collaborative projects ONLY (solo non-collab chats are silently filtered out)
+    collab_agy = [s for s in agy_sessions if s.get("is_collaborative") or s.get("is_master_control")]
+    collab_codex = [s for s in codex_sessions if s.get("is_collaborative") or s.get("is_master_control")]
+    solo_filtered_count = (len(agy_sessions) - len(collab_agy)) + (len(codex_sessions) - len(collab_codex))
+
     return {
+        "app_name": "全视之眼 · THE ALL-SEEING EYE",
+        "collab_only": True,
+        "solo_filtered_count": solo_filtered_count,
+        "paperspine_plus": check_paperspine_plus_health(),
         "runtime": get_harnesses_runtime_status(),
         "quotas": _get_quotas_nonblocking(force=force_quota),
         "harnesses": {
-            "antigravity": summarize_harness_state(agy_sessions, "Antigravity / Gemini"),
-            "codex": summarize_harness_state(codex_sessions, "ChatGPT / Codex"),
+            "antigravity": summarize_harness_state(collab_agy, "Antigravity / Gemini"),
+            "codex": summarize_harness_state(collab_codex, "ChatGPT / Codex"),
         },
-        "master_control": build_master_control_payload(agy_sessions, codex_sessions),
+        "master_control": master_payload,
         "projects": projects,
         "collab_sessions": collab_sessions,
-        "antigravity_sessions": agy_sessions,
-        "associated_sessions": codex_sessions,
+        "antigravity_sessions": collab_agy,
+        "associated_sessions": collab_codex,
         "notifications": WATCHDOG.get_status(),
     }
 
@@ -176,10 +188,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if parsed.path in ("/", "/index.html"):
             self._send_html(DASHBOARD_HTML)
             return
-        if parsed.path in ("/assets/void_watcher_logo.png", "/assets/logo.png"):
-            self._serve_asset("void_watcher_logo.png", "image/png")
+        if parsed.path in ("/assets/all_seeing_eye_logo.png", "/assets/logo.png"):
+            self._serve_asset("all_seeing_eye_logo.png", "image/png")
             return
         if parsed.path in (
+            "/assets/all_seeing_eye_16.png",
+            "/assets/all_seeing_eye_32.png",
+            "/assets/all_seeing_eye_36.png",
+            "/assets/all_seeing_eye_48.png",
+            "/assets/all_seeing_eye_64.png",
+            "/assets/all_seeing_eye_128.png",
+            "/assets/all_seeing_eye_256.png",
+            "/assets/void_watcher_logo.png",
             "/assets/void_watcher_16.png",
             "/assets/void_watcher_32.png",
             "/assets/void_watcher_36.png",
@@ -189,20 +209,33 @@ class DashboardHandler(BaseHTTPRequestHandler):
         ):
             self._serve_asset(parsed.path.rsplit("/", 1)[-1], "image/png")
             return
-        if parsed.path in ("/assets/void_watcher_logo.ico", "/assets/logo.ico", "/favicon.ico"):
+        if parsed.path in ("/assets/all_seeing_eye_logo.ico", "/assets/logo.ico", "/favicon.ico"):
+            self._serve_asset("all_seeing_eye_logo.ico", "image/x-icon")
+            return
+        if parsed.path == "/assets/void_watcher_logo.ico":
             self._serve_asset("void_watcher_logo.ico", "image/x-icon")
             return
-        if parsed.path == "/assets/logo.svg":
-            self._serve_asset("void_watcher_logo.svg", "image/svg+xml; charset=utf-8")
+        if parsed.path in ("/assets/all_seeing_eye_logo.svg", "/assets/logo.svg"):
+            self._serve_asset("all_seeing_eye_logo.svg", "image/svg+xml; charset=utf-8")
             return
-        if parsed.path == "/assets/logo_mark.svg":
-            self._serve_asset("void_watcher_mark.svg", "image/svg+xml; charset=utf-8")
-            return
-        if parsed.path == "/assets/logo.png":
-            self._serve_asset("void_watcher_logo.png", "image/png")
+        if parsed.path in ("/assets/all_seeing_eye_mark.svg", "/assets/logo_mark.svg"):
+            self._serve_asset("all_seeing_eye_mark.svg", "image/svg+xml; charset=utf-8")
             return
         if parsed.path == "/api/health":
-            self._send_json({"ok": True, "service": "gcaris-dashboard"})
+            self._send_json({"ok": True, "service": "anubis-all-seeing-eye", "version": "3.0"})
+            return
+        if parsed.path == "/api/visuals":
+            projects = list_all_projects()
+            proj_vis = [
+                {
+                    "slug": p["project"]["slug"],
+                    "title": p["project"].get("display_title") or p["project"]["title"],
+                    "schema_version": p["project"].get("schema_version", "2.0"),
+                    "v3": p.get("v3") or {},
+                }
+                for p in projects
+            ]
+            self._send_json({"ok": True, "paperspine_plus": check_paperspine_plus_health(), "projects": proj_vis})
             return
         if parsed.path == "/api/overview":
             qs = urllib.parse.parse_qs(parsed.query)
@@ -299,6 +332,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 title = str(body["title"]).strip()
                 slug = str(body.get("slug") or title).strip()
+                pipeline_version = str(body.get("pipeline_version") or "3.0").strip()
                 proj_dir = init_project(
                     slug=slug,
                     title=title,
@@ -306,9 +340,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     mode=str(body.get("mode") or "gate"),
                     profile=str(body.get("profile") or "general"),
                     constraints=str(body.get("constraints") or ""),
+                    pipeline_version=pipeline_version,
                 )
-                self._send_json({"ok": True, "project_dir": str(proj_dir)})
+                self._send_json({"ok": True, "project_dir": str(proj_dir), "pipeline_version": pipeline_version})
                 _invalidate_overview_async()
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=400)
+            return
+        if parsed.path == "/api/projects/dissolve":
+            try:
+                slug = str(body["slug"]).strip()
+                venue = str(body.get("venue") or "general").strip() or "general"
+                pdir = project_dir_for(slug)
+                res = run_project_dissolution(pdir, venue=venue)
+                _invalidate_overview_async()
+                passed = bool(res.get("invariants_ok", res.get("total_hits", 1) == 0))
+                self._send_json({"ok": True, "passed": passed, **res}, status=200)
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, status=400)
             return
@@ -396,7 +443,7 @@ class _ExclusiveHTTPServer(ThreadingHTTPServer):
 
 
 def _native_window_icon_keeper_loop() -> None:
-    """Keep the live '虚空监视者 · VOID WATCHER' taskbar HWND stamped with our crisp 32-bit native .ico.
+    """Keep the live '全视之眼 · THE ALL-SEEING EYE' taskbar HWND stamped with our crisp 32-bit native .ico.
     Because the dashboard server stays alive, the Win32 HICON handles remain valid for the entire session!
     """
     if os.name != "nt":
@@ -405,9 +452,9 @@ def _native_window_icon_keeper_loop() -> None:
     import ctypes.wintypes as wt
     import time
 
-    ico_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "VoidWatcher" / "void_watcher_infinity_v6.ico"
+    ico_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "AllSeeingEye" / "all_seeing_eye_v1.ico"
     if not ico_path.exists():
-        ico_path = ASSETS_DIR / "void_watcher_logo.ico"
+        ico_path = ASSETS_DIR / "all_seeing_eye_logo.ico"
     if not ico_path.exists():
         return
 
@@ -450,7 +497,7 @@ def _native_window_icon_keeper_loop() -> None:
                     if n > 0:
                         buf = ctypes.create_unicode_buffer(n + 1)
                         u32.GetWindowTextW(hwnd, buf, n + 1)
-                        if "虚空监视者 · VOID WATCHER" in buf.value:
+                        if "全视之眼" in buf.value or "ALL-SEEING EYE" in buf.value:
                             visible_targets.add(hwnd)
                 return True
 
@@ -486,7 +533,7 @@ def run_dashboard_server(
     if sys.stdout is not None:
         try:
             print(
-                f"GC-ARIS 双 Harness 实时监控台已启动: {url} (游戏免打扰通知={'开启' if enable_notifications else '关闭'})",
+                f"全视之眼 · THE ALL-SEEING EYE (Anubis v3.0 合作项目监控台) 已启动: {url} (游戏免打扰通知={'开启' if enable_notifications else '关闭'})",
                 flush=True,
             )
         except Exception:

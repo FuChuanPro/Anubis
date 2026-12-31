@@ -255,7 +255,10 @@ _STAGE_PAIRS = {
     "01b_journal_anchor": ("journal_targets", {}),
     "03_draft": ("draft_current", {"draft_summary": "draft_current"}),
     "04_experiments": ("experiment_report", {}),
+    "04b_visuals": ("visual_manifest", {}),
     "05_conclusion": ("conclusion_summary", {"manuscript_check": "conclusion_summary"}),
+    "05b_dissolution": ("dissolution_report", {}),
+    "07_delivery": ("delivery_manifest", {}),
 }
 
 
@@ -411,8 +414,15 @@ def scan_project_v2_artifacts(project_dir: Path, state: dict[str, Any]) -> dict[
         active = active.get("name")
     if not isinstance(active, str) or not active.strip():
         active = None
-    reports = {sid: stage_report(project / STAGE_DIRS[sid], sid, stage_round(state, sid))
-               for sid in _STAGE_PAIRS}
+    reports = {}
+    for sid in _STAGE_PAIRS:
+        stage_rel = STAGE_DIRS_V3.get(sid) or STAGE_DIRS.get(sid)
+        if not stage_rel:
+            continue
+        stage_folder = project / stage_rel
+        if sid in ("04b_visuals", "05b_dissolution", "07_delivery") and not is_v3(state) and not stage_folder.is_dir():
+            continue
+        reports[sid] = stage_report(stage_folder, sid, stage_round(state, sid))
     data_round = stage_round(state, "02_data")
     numbers = {data_round}
     numbers.update(int(s) for s in state.get("data_rounds") or {} if str(s).isdigit() and int(s) > 0)
@@ -449,6 +459,45 @@ def scan_project_v2_artifacts(project_dir: Path, state: dict[str, Any]) -> dict[
                           for p in own))
     _infer_status(editors, "consensus_status", all(_pair(consensus).values()))
 
+    # Anubis v3.0 PaperSpine-Plus artifact telemetry
+    v3_info: dict[str, Any] = {
+        "is_v3": is_v3(state),
+        "visuals_count": 0,
+        "visual_manifest_exists": False,
+        "dissolution": None,
+        "delivery_files": [],
+    }
+    vis_dir = project / "04b_visuals"
+    if vis_dir.is_dir():
+        v3_info["visual_manifest_exists"] = any(
+            (vis_dir / name).is_file() for name in ("visual_manifest.json", "visual_manifest.md")
+        )
+        v3_info["visuals_count"] = sum(
+            1 for p in vis_dir.rglob("*")
+            if p.is_file() and p.suffix.lower() in (".png", ".pdf", ".svg", ".pptx")
+        )
+    dis_json = project / "05b_dissolution" / "dissolution_report.json"
+    if dis_json.is_file():
+        ddata = _load_json(dis_json, {})
+        if ddata:
+            mode = str(ddata.get("mode") or "")
+            passed = bool(ddata.get("invariants_ok", ddata.get("passed", mode == "scan" and ddata.get("total_hits", 1) == 0)))
+            v3_info["dissolution"] = {
+                "mode": mode,
+                "passed": passed,
+                "hits_before": ddata.get("hits_before", ddata.get("total_hits")),
+                "hits_after": ddata.get("hits_after"),
+                "venue": ddata.get("venue", ""),
+                "checked_at": ddata.get("checked_at", ""),
+            }
+    deliv_dir = project / "07_delivery"
+    if deliv_dir.is_dir():
+        v3_info["delivery_files"] = sorted(
+            p.name for p in deliv_dir.iterdir()
+            if p.is_file() and not p.name.startswith((".", "~"))
+            and p.suffix.lower() in (".docx", ".pdf", ".tex", ".md", ".pptx", ".xlsx", ".zip")
+        )[:12]
+
     return {
         "journal_targets": targets, "active_journal": active,
         "journal_card_files": reports["01b_journal_anchor"].copy(),
@@ -456,6 +505,7 @@ def scan_project_v2_artifacts(project_dir: Path, state: dict[str, Any]) -> dict[
         "parallel_tracks": tracks, "reports_by_stage": reports,
         "has_simulation_or_manual_blueprint": current["has_simulation_or_manual_blueprint"],
         "review_summary": _summarize_reviews(state, first, second),
+        "v3": v3_info,
     }
 
 

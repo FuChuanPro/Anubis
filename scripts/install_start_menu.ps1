@@ -10,28 +10,28 @@ if (-not (Test-Path $PythonW)) {
     $PythonW = $PythonCmd.Source
 }
 
-# Copy crisp Bel'Veth Void-palette Infinity .ico to a clean ASCII folder with fresh versioned name
-$IconDir = Join-Path $env:LOCALAPPDATA "VoidWatcher"
+# Copy crisp Egyptian All-Seeing Eye .ico to a clean ASCII folder with fresh versioned name
+$IconDir = Join-Path $env:LOCALAPPDATA "AllSeeingEye"
 New-Item -ItemType Directory -Force -Path $IconDir | Out-Null
-$SourceIco = Join-Path $Root "assets\void_watcher_logo.ico"
-$VersionedIco = Join-Path $IconDir "void_watcher_infinity_v6.ico"
+$SourceIco = Join-Path $Root "assets\all_seeing_eye_logo.ico"
+$VersionedIco = Join-Path $IconDir "all_seeing_eye_v1.ico"
 Copy-Item -Path $SourceIco -Destination $VersionedIco -Force
 $IconLocation = "$VersionedIco,0"
 
 $StartMenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
 # Clean up previous shortcut names so Start Menu stays tidy
-foreach ($oldName in @("GC-ARIS 双Harness监控台.lnk", "虚空监视者.lnk")) {
+foreach ($oldName in @("GC-ARIS 双Harness监控台.lnk", "虚空监视者.lnk", "全视之眼.lnk")) {
     $oldPath = Join-Path $StartMenuDir $oldName
     if (Test-Path $oldPath) { Remove-Item -Path $oldPath -Force }
 }
 
-$ShortcutPath = Join-Path $StartMenuDir "虚空监视者.lnk"
+$ShortcutPath = Join-Path $StartMenuDir "全视之眼.lnk"
 $Shell = New-Object -ComObject WScript.Shell
 $Shortcut = $Shell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = $PythonW
 $Shortcut.Arguments = "`"$Launcher`""
 $Shortcut.WorkingDirectory = $Root
-$Shortcut.Description = "虚空监视者 · Antigravity × ChatGPT 双端实时监看与交接台"
+$Shortcut.Description = "全视之眼 · THE ALL-SEEING EYE (Anubis v3.0 双端合作项目监控台)"
 $Shortcut.IconLocation = $IconLocation
 $Shortcut.Save()
 
@@ -56,7 +56,7 @@ $pinned = $false
 try {
     $shellApp = New-Object -ComObject Shell.Application
     $folder = $shellApp.Namespace($StartMenuDir)
-    $item = $folder.ParseName("虚空监视者.lnk")
+    $item = $folder.ParseName("全视之眼.lnk")
     if ($item) {
         foreach ($verb in $item.Verbs()) {
             $vname = $verb.Name.Replace("&", "")

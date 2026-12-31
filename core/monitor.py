@@ -978,7 +978,9 @@ def _annotate_sessions_with_collab_and_viewed(
                 viewed_state=viewed_state,
             )
         title_str = str(s.get("title") or s.get("title_preview") or "")
-        is_master = (s.get("conversation_id") == master_cid) or ("总控" in title_str and "虚空监视者" in title_str)
+        is_master = (s.get("conversation_id") == master_cid) or (
+            "总控" in title_str and ("虚空监视者" in title_str or "全视之眼" in title_str or "Anubis" in title_str)
+        )
         s["is_master_control"] = is_master
 
         linked_proj = collab_agy_map.get(str(s.get("conversation_id") or ""))
@@ -1019,7 +1021,7 @@ def _annotate_sessions_with_collab_and_viewed(
             )
         is_master = bool(master_codex_id and s.get("session_id") == master_codex_id)
         if is_master:
-            s["title"] = "虚空监视者 · GPT 总控"
+            s["title"] = "全视之眼 · Anubis GPT 总控"
             s["project_name"] = "系统总控"
         else:
             linked_pr = collab_codex_map.get(str(s.get("session_id") or ""))
@@ -1246,6 +1248,7 @@ def list_all_projects() -> list[dict[str, Any]]:
             item["handoff"] = handoff
             item["progress"] = compute_project_progress(state_raw, item["gpt_progress"])
             item["v2"] = scan_project_v2_artifacts(child, state_raw)
+            item["v3"] = item["v2"].get("v3") or {}
             item["updated_epoch"] = mtime
             item["unviewed_completed"] = is_item_unviewed_completed(
                 kind="project",

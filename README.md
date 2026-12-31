@@ -40,6 +40,7 @@ flowchart TD
 | **PaperSpine 强化支撑引擎** | `engines/paperspine_plus/writing/` | 内置 PaperSpine 全部核心写作/审稿手册 + **防御性消解协议（`defensive-dissolution.md`）** + 确定性不变量校验器（`defensive_dissolution_check.py`, `latex_guard.py`, `word_guard.py`）。 |
 | **经典科研视觉引擎** | `engines/paperspine_plus/visuals/academic_figure_table/`、`engines/paperspine_plus/visuals/tech_roadmap/` | 2015–2022 反 AI 感 Visio/TikZ/Origin/MATLAB/国标三线表引擎 + 整篇论文可编辑 PPTX/PDF/PNG 技术路线图渲染器。 |
 | **契约与提示词层** | `prompts/`（13 个阶段提示词）、`schemas/`（5 个强类型 JSON Schema）、`config/profiles/` | 严控每阶段双端角色职责、学科规则与结构化验收标准。 |
+| **前端监控台（全视之眼）** | `core/dashboard.py`、`core/dashboard_ui.py`、`assets/all_seeing_eye_*`、`scripts/launch_dashboard.pyw` | **「全视之眼 · THE ALL-SEEING EYE」** 埃及神话风（黑曜石×青金石×圣金×尼罗青）双端合作专监台：仅监控双端合作项目（自动静默屏蔽无关单端对话），内置 Anubis v3.0 11 阶进度轨、PaperSpine-Plus 引擎状态条与一键 `05b` 防御消解校验。 |
 | **MCP 协作层** | `mcp/anubis_mcp.py`（新版 10 工具）+ `mcp/codex_partner_mcp.py`（兼容旧版） | 零依赖 stdio MCP Server，供 Antigravity/Gemini 直接调用 Codex 执行、防御性消解与静态审计。 |
 
 ---
@@ -68,9 +69,10 @@ python anubis.py roadmap path/to/spec.json -o out_dir
 # 6. 静态硬审计（含锚点、指标、视觉清单、防御性消解零篡改不变量）
 python anubis.py audit my-paper
 
-# 7. 启动实时双端监控看板与额度监测
+# 7. 启动「全视之眼 · THE ALL-SEEING EYE」合作项目实时监控台（或安装开始菜单快捷方式）
 python anubis.py monitor my-paper --pretty
 python anubis.py dashboard
+powershell -ExecutionPolicy Bypass -File scripts/install_start_menu.ps1
 ```
 
 ---

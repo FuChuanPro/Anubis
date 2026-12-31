@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="goldMark" x1="12%" y1="10%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#FFF2C2"/>
+      <stop offset="40%" stop-color="#EBC45B"/>
+      <stop offset="100%" stop-color="#B08124"/>
+    </linearGradient>
+    <radialGradient id="irisMark" cx="46%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="60%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0D5E6B"/>
+    </radialGradient>
+  </defs>
+  <path d="M19.5 48 C35.5 32 61.5 32 77 47 C60.5 61.5 36 61.5 19.5 48 Z" fill="#10213D" fill-opacity="0.88"/>
+  <circle cx="48.5" cy="47" r="12.2" fill="url(#irisMark)" stroke="url(#goldMark)" stroke-width="1.8"/>
+  <circle cx="48.5" cy="47" r="5.8" fill="#060912"/>
+  <circle cx="45.6" cy="44" r="2.5" fill="#FFFAEB"/>
+  <path d="M16 39 C34 19.5 63 19.5 85 34" stroke="url(#goldMark)" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M12.5 52.5 C15.5 49.8 18 48.6 19.5 48 C35.5 32 61.5 32 77 47 C81.5 46.2 85.5 44 88.5 41" stroke="url(#goldMark)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.5 48 C36 61.5 60.5 61.5 77 47" stroke="url(#goldMark)" stroke-width="4.0" stroke-linecap="round"/>
+  <path d="M47 58 C46.5 66 44.5 74 42.5 82.5" stroke="url(#goldMark)" stroke-width="5.0" stroke-linecap="round"/>
+  <path d="M53 57.5 C62 64.5 73.5 69.5 73 78 C72.4 85.2 61.8 85.8 60.2 79 C59.4 74.8 64.5 73 66.8 76.2" stroke="url(#goldMark)" stroke-width="3.7" stroke-linecap="round"/>
+</svg>
