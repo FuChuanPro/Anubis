@@ -1,0 +1,195 @@
+# Anubis v3.0 核心流水线配置
+# 保留 GC-ARIS v2.0 双引擎并行合作骨架（Gemini + Codex），
+# 深度集成 PaperSpine 强化版（Followwriting + 防御性消解 + 经典科研图表/三线表 v2.0 + 技术路线图工作室）。
+
+version: "3.0"
+codename: "Anubis"
+
+default_mode: "gate"
+default_profile: "general"
+
+codex:
+  executable: ""
+  default_model: ""
+  stage_models:
+    data_codex: ""
+    experiments: ""
+    first_review: ""
+    second_review_codex: ""
+    review: ""
+  timeout_seconds: 900
+  skip_git_repo_check: true
+  extra_config: []
+
+review_loop:
+  pass_score: 7.5
+  min_dimension_score: 6.5
+  max_review_rounds: 3
+  resume_reviewer_session: true
+  run_static_audit_before_review: true
+  enforce_dissolution_invariants: true
+
+paperspine_plus:
+  writing_references: "engines/paperspine_plus/writing/references"
+  writing_scripts: "engines/paperspine_plus/writing/scripts"
+  figure_studio: "engines/paperspine_plus/visuals/academic_figure_table"
+  tech_roadmap: "engines/paperspine_plus/visuals/tech_roadmap"
+
+stages:
+  - id: "01_proposal"
+    name: "研究方案设计与技术路线初稿"
+    owner: "gemini"
+    support_engines: ["paperspine_contribution", "tech_roadmap"]
+    dir: "01_proposal"
+    prompt: "prompts/01_proposal_gemini.md"
+    outputs:
+      - "01_proposal/proposal.md"
+      - "01_proposal/proposal_summary.xlsx"
+      - "01_proposal/data_requirements.md"
+      - "01_proposal/experiment_protocol.md"
+    next: "01b_journal_anchor"
+
+  - id: "01b_journal_anchor"
+    name: "目标期刊锚定与范文学习卡"
+    owner: "gemini"
+    support_engines: ["paperspine_target_journal"]
+    dir: "01b_journal_anchor"
+    prompt: "prompts/01b_journal_anchor_gemini.md"
+    min_targets: 1
+    max_targets: 3
+    outputs:
+      - "01b_journal_anchor/journal_targets.md"
+      - "01b_journal_anchor/journal_targets.xlsx"
+    next: "02_data"
+
+  - id: "02_data"
+    name: "同题并行数据收集与互评"
+    owner: "dual"
+    support_engines: ["gcaris_parallel_data"]
+    dir: "02_data"
+    gemini_prompt: "prompts/02_data_gemini.md"
+    codex_prompt: "prompts/02_data_codex.md"
+    codex_sandbox: "workspace-write"
+    codex_schema: "schemas/data_codex_output.schema.json"
+    outputs:
+      - "02_data/round_{data_round}/codex_batch/codex_data_report.json"
+      - "02_data/round_{data_round}/codex_batch/codex_round_{data_round}_report.md"
+      - "02_data/round_{data_round}/codex_batch/codex_round_{data_round}_report.xlsx"
+      - "02_data/round_{data_round}/merged/data_round_{data_round}_report.md"
+      - "02_data/round_{data_round}/merged/data_round_{data_round}_report.xlsx"
+      - "02_data/merged_data_catalog.md"
+    next: "03_draft"
+
+  - id: "03_draft"
+    name: "范文驱动论文初稿撰写"
+    owner: "gemini"
+    support_engines: ["paperspine_followwriting", "paperspine_citation_bank"]
+    dir: "03_draft"
+    prompt: "prompts/03_draft_gemini.md"
+    outputs:
+      - "03_draft/draft_current.md"
+      - "03_draft/draft_summary.xlsx"
+    next: "04_experiments"
+
+  - id: "04_experiments"
+    name: "实验设计与执行"
+    owner: "codex"
+    support_engines: ["gcaris_codex_experiments"]
+    dir: "04_experiments"
+    codex_prompt: "prompts/04_experiments_codex.md"
+    codex_sandbox: "workspace-write"
+    codex_schema: "schemas/experiment_output.schema.json"
+    outputs:
+      - "04_experiments/metrics.json"
+      - "04_experiments/experiment_report.md"
+      - "04_experiments/experiment_report.xlsx"
+    next: "04b_visuals"
+
+  - id: "04b_visuals"
+    name: "经典出版级图表与技术路线图精绘"
+    owner: "gemini"
+    support_engines: ["academic_figure_table_v2", "tech_roadmap"]
+    dir: "04b_visuals"
+    prompt: "prompts/04b_visuals_gemini.md"
+    outputs:
+      - "04b_visuals/visual_manifest.json"
+      - "04b_visuals/visual_qa_report.md"
+    next: "05_conclusion"
+
+  - id: "05_conclusion"
+    name: "实验回填与结论凝练"
+    owner: "gemini"
+    support_engines: ["paperspine_evidence_ledger"]
+    dir: "05_conclusion"
+    prompt: "prompts/05_conclusion_gemini.md"
+    outputs:
+      - "05_conclusion/manuscript_current.md"
+      - "05_conclusion/conclusion_summary.md"
+      - "05_conclusion/manuscript_check.xlsx"
+      - "00_meta/claims_ledger.jsonl"
+    next: "05b_dissolution"
+
+  - id: "05b_dissolution"
+    name: "防御性消解与目标期刊语调校准"
+    owner: "gemini"
+    support_engines: ["defensive_dissolution", "paperspine_assertive_writing"]
+    dir: "05b_dissolution"
+    prompt: "prompts/05b_dissolution_gemini.md"
+    outputs:
+      - "05b_dissolution/manuscript_dissolved.md"
+      - "05b_dissolution/dissolution_report.json"
+      - "05b_dissolution/dissolution_report.md"
+    next: "06a_first_review"
+
+  - id: "06a_first_review"
+    name: "严谨性初审"
+    owner: "codex"
+    support_engines: ["gcaris_rigor_review"]
+    dir: "06_review/first_review"
+    codex_prompt: "prompts/06a_first_review_codex.md"
+    codex_sandbox: "read-only"
+    codex_schema: "schemas/first_review_rigor.schema.json"
+    outputs:
+      - "06_review/first_review/first_review_rigor_r{round}.json"
+      - "06_review/first_review/first_review_rigor_r{round}.md"
+      - "06_review/first_review/first_review_rigor_r{round}.xlsx"
+    next: "06b_second_review"
+
+  - id: "06b_second_review"
+    name: "并行编辑二审与共识"
+    owner: "dual"
+    support_engines: ["gcaris_editorial_consensus", "defensive_dissolution"]
+    dir: "06_review/second_review"
+    gemini_prompt: "prompts/06b_second_review_editor_gemini.md"
+    codex_prompt: "prompts/06b_second_review_editor_codex.md"
+    codex_sandbox: "read-only"
+    codex_schema: "schemas/second_review_editorial.schema.json"
+    outputs:
+      - "06_review/second_review/gemini_editor_r{round}.json"
+      - "06_review/second_review/gemini_editor_r{round}.md"
+      - "06_review/second_review/codex_editor_r{round}.json"
+      - "06_review/second_review/codex_editor_r{round}.md"
+      - "06_review/second_review/codex_editor_r{round}.xlsx"
+      - "06_review/second_review/consensus_r{round}.md"
+      - "06_review/second_review/consensus_r{round}.xlsx"
+    next: "07_delivery"
+
+  - id: "07_delivery"
+    name: "多格式出版交付与证据封包"
+    owner: "gemini"
+    support_engines: ["paperspine_deliver", "latex_guard", "word_guard"]
+    dir: "07_delivery"
+    prompt: "prompts/07_delivery_gemini.md"
+    outputs:
+      - "07_delivery/delivery_manifest.json"
+      - "07_delivery/delivery_report.md"
+    next: "completed"
+
+verdict_routing:
+  ACCEPT: "07_delivery"
+  REVISE_CONCLUSION_OR_DRAFT: "05_conclusion"
+  REVISE_DISSOLUTION: "05b_dissolution"
+  REVISE_VISUALS: "04b_visuals"
+  REVISE_EXPERIMENTS: "04_experiments"
+  REVISE_DATA: "02_data"
+  REVISE_PROPOSAL: "01_proposal"

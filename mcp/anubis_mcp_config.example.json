@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "anubis-codex-partner": {
+      "command": "python",
+      "args": ["d:\\【论文】2027 - 副本\\Anubis\\mcp\\anubis_mcp.py"],
+      "env": {}
+    }
+  }
+}
